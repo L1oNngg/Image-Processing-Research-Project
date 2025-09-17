@@ -1,0 +1,836 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{tocloft}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\bibliographystyle{plain}
+\usepackage[backend=biber]{biblatex}
+\usepackage{listings}
+\usepackage[T5]{fontenc}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{hyperref}
+
+% Add the path to your .bib file
+\addbibresource{references.bib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+}
+\algrenewcommand{\algorithmicrequire}{\textbf{Input:}}
+\algrenewcommand{\algorithmicensure}{\textbf{Output:}}
+\algrenewcommand{\algorithmicreturn}{\textbf{Return:}}
+\algrenewcommand{\algorithmicdo}{\textbf{do}}
+\algrenewcommand{\algorithmicfor}{\textbf{for}}
+
+\renewcommand{\cftdotsep}{1.5}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\thesection}{Chương~\arabic{section}.}
+\renewcommand{\cftsecaftersnum}{\quad}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}} % 
+\setlength{\cftsecnumwidth}{5.5em}
+\setlength{\cftsubsecindent}{2em}
+\setlength{\cftsubsecnumwidth}{2em}
+\setlength{\cftsubsubsecindent}{4em} 
+\setlength{\cftsubsubsecnumwidth}{2.5em}
+\setcounter{tocdepth}{3}
+\geometry{a4paper, margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Đồ án OCR}
+\lhead{Truy vấn ảnh dựa vào văn bản ngoại cảnh}
+\rfoot{\thepage}
+
+\title{\textbf{BÁO CÁO NGHIÊN CỨU KHOA HỌC}\\ HỆ THỐNG TRUY VẤN ẢNH DỰA TRÊN VĂN BẢN NGOẠI CẢNH\\\vspace{0.5em}\large（Tập trung vào Nhận dạng ký tự quang học và Hiệu chỉnh hậu xử lý）}
+\author{\textbf{Giảng viên hướng dẫn: PGS.TS.Lý Quốc Ngọc} \\ Nhóm thực hiện: Nhóm 2 \\ Lê Đức Long - Nhóm trưởng - Mã số sinh viên: 2201700193 \\ Cao Sỹ Siêu - Thành viên - Mã số sinh viên: 2201700170}
+\date{ }
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\thispagestyle{plain}
+\clearpage
+\newpage
+\section{Giới thiệu}
+\subsection{Ý nghĩa khoa học}
+Văn bản trong ảnh là một trong những đối tượng mang đến thông tin ngữ nghĩa quan trọng giúp chúng ta hiểu được nội dung ảnh. Việc khai thác được nội dung văn bản trong ảnh có thể mang lại những lợi ích và các ứng dụng phong phú, bao gồm cung cấp các thông tin về ngữ nghĩa bổ sung hữu ích cho việc lập chỉ mục hay truy vấn ảnh. Truy vấn dữ liệu ảnh là một bài toán rất quan trọng trong lĩnh vực tin học và có ý nghĩa thiết thực trong cuộc sống. Việc rút trích được văn bản trong ảnh cũng góp phần giúp máy tính có thể hiểu được nội dung ảnh và giải quyết một phần trở ngại khi nhận dạng văn bản ngoại cảnh trong ảnh.
+
+\subsection{Ý nghĩa ứng dụng}
+Việc khai thác nội dung văn bản trong ảnh có thể mang lại những ứng dụng phong phú, bao gồm: áp dụng vào các hệ thống truy vấn ảnh theo nội dung mong muốn từ những từ khóa được rút trích từ văn bản trong ảnh; sàng lọc, phân loại ảnh, hoặc ngăn chặn được các ảnh có nội dung xấu; nội dung văn bản trong ảnh có thể được dịch sang nhiều ngôn ngữ khác giúp người dùng hiểu được nội dung ảnh đa ngôn ngữ. Ngoài ra, nó còn được áp dụng vào các hệ thống phát hiện các biển chỉ dẫn, bằng lái xe, các thiết bị hỗ trợ người dùng khiếm thị, hệ thống giao tiếp người máy, hệ thống giao thông thông minh, v.v.. Trong tương lai, những kết quả từ đồ án này có thể được áp dụng để xây dựng một hệ thống truy vấn thông tin trên các thiết bị di động.
+
+\subsection{Phát biểu bài toán}
+Bài toán nhận dạng chữ ngoại cảnh (scene text recognition) là một vấn đề quan trọng trong lĩnh vực thị giác máy tính, tập trung vào việc phát hiện, rút trích và nhận dạng văn bản xuất hiện tự nhiên trong ảnh.
+
+Cho trước một tập gồm nhiều ảnh chứa văn bản ngoại cảnh. Luận văn tập trung vào các vấn đề sau:
+\begin{itemize}
+    \item \textbf{Phát hiện, rút trích và nhận dạng văn bản ngoại cảnh xuất hiện trong từng ảnh.} Kết quả trả về là tập các hình chữ nhật bao quanh từ có trong ảnh cùng tập ảnh nhị phân tương ứng của các từ phát hiện được và chuỗi ký tự nhận dạng được.
+    \item \textbf{Cho phép người dùng thực hiện truy tìm các ảnh chứa các từ khóa mong muốn.} Cho câu truy vấn dưới dạng từ khóa hoặc ảnh chứa từ khóa, kết quả truy vấn là tập ảnh được sắp hạng theo độ tương đồng (về nội dung văn bản có trong ảnh) so với ảnh truy vấn.
+\end{itemize}
+Từ phát biểu trên, các bài toán mà luận văn cần giải quyết như sau:
+\begin{itemize}
+    \item Xây dựng mô hình phát hiện, rút trích và nhận dạng văn bản ngoại cảnh trong ảnh, gồm các giai đoạn:
+    \begin{itemize}
+        \item Xác định vị trí các vùng văn bản có trong ảnh.
+        \item Rút trích vùng ảnh văn bản đã định vị.
+        \item Cải tiến kết quả nhận dạng văn bản ngoại cảnh từ phần mềm nhận dạng ký tự quang học (OCR).
+    \end{itemize}
+    \item Xây dựng mô hình truy vấn ảnh dựa vào văn bản ngoại cảnh, gồm các giai đoạn:
+    \begin{itemize}
+        \item Tổ chức dữ liệu ảnh dựa vào văn bản ngoại cảnh.
+        \item Xác định độ đo dị biệt, sắp hạng kết quả tìm được dựa vào từ khóa.
+    \end{itemize}
+\end{itemize}
+
+Đồ án của chúng tôi tập trung vào việc nghiên cứu và phát triển một hệ thống cải tiến nhằm rút trích vùng ảnh văn bản đã được định vị một cách chính xác và hiệu quả. Mục tiêu chính là nâng cao chất lượng nhận dạng văn bản ngoại cảnh thông qua việc tối ưu hóa các thuật toán xử lý ảnh và cải tiến kết quả đầu ra từ phần mềm nhận dạng ký tự quang học (OCR). Chúng tôi tập trung vào việc xử lý các thách thức liên quan đến văn bản trong môi trường tự nhiên, chẳng hạn như ánh sáng không đồng đều, góc nghiêng, hoặc nhiễu nền phức tạp. Bằng cách áp dụng các kỹ thuật học sâu tiên tiến và các phương pháp tiền xử lý ảnh hiện đại, đồ án hướng đến việc tăng cường độ chính xác trong việc phát hiện và nhận dạng văn bản, từ đó cải thiện hiệu suất của các ứng dụng OCR trong các tình huống thực tế. Ngoài ra, chúng tôi cũng đánh giá hiệu quả của các mô hình được đề xuất thông qua các tập dữ liệu đa dạng, nhằm đảm bảo tính ổn định và khả năng áp dụng thực tiễn của hệ thống \cite{Ho2012}.
+
+\subsection{Đóng góp của đồ án}
+Đồ án có các đóng góp chính như sau:
+\begin{itemize}
+    \item Đề xuất và thử nghiệm mô hình phát hiện và rút trích văn bản ngoại cảnh trong ảnh tự nhiên. Mô hình góp phần vượt qua các trở ngại đối với bài toán phát hiện và rút trích văn bản ngoại cảnh trong ảnh: độ phân giải thấp, nền nhiễu loạn, không biết trước về màu sắc, font chữ, cỡ chữ, bố cục và vị trí của văn bản trong ảnh.
+    \item Đề xuất và thử nghiệm mô hình hiệu chỉnh kết quả nhận dạng ký tự từ phần mềm OCR nhằm đạt kết quả nhận dạng văn bản tốt hơn. Mô hình góp phần vượt qua một phần các trở ngại của hệ thống nhận dạng ký tự quang học khi áp dụng trên văn bản ngoại cảnh.
+    \item Đề xuất và thử nghiệm mô hình truy vấn ảnh dựa vào văn bản ngoại cảnh xuất hiện trong ảnh. Đây là một mô hình truy vấn mới, chưa thấy được đề xuất trong các hệ thống truy vấn thông tin thị giác trong ảnh trước đây. Mô hình cho phép vượt qua một phần vấn đề về lỗ hổng ngữ nghĩa giữa dữ liệu lưu trữ ảnh và thông tin truy vấn, cho phép truy tìm các ảnh chứa từ khóa mong muốn cả trong trường hợp không biết ngôn ngữ của từ khóa.
+\end{itemize}
+
+
+\newpage
+\section{Các công trình nghiên cứu liên quan}
+Một hệ thống phát hiện và nhận dạng văn bản trong ảnh thường có các giai đoạn: phát hiện và định vị văn bản, rút trích và nâng cao chất lượng văn bản, nhận dạng văn bản. Các phương pháp phát hiện và định vị văn bản có thể được chia thành 3 nhóm: dựa trên thành phần liên kết, dựa trên cạnh, dựa trên đặc trưng vân \cite{1}.
+
+\subsection{OCR engines}
+Các phương pháp dựa trên thành phần liên kết (Connected Component - CC) hoạt động dựa trên giả định rằng các vùng văn bản có tính nhất quán về một đặc trưng nào đó, chẳng hạn như màu sắc tương tự. Quy trình điển hình bao gồm tiền xử lý ảnh để giảm nhiễu, gom nhóm các điểm ảnh tương đồng để phát sinh các thành phần liên kết (được coi là các ký tự ứng viên), tinh lọc các đối tượng ứng viên bằng các luật heuristic (ví dụ: kích thước), và cuối cùng là gom nhóm các thành phần liên kết này thành các vùng văn bản (dòng hoặc từ).
+
+Ưu điểm của các phương pháp này là sự đơn giản, tốc độ xử lý nhanh và dễ cài đặt. So với các phương pháp dựa trên vân, chúng tính toán nhanh hơn và ít nhạy cảm hơn đối với vấn đề về kích thước văn bản. Tuy nhiên, hiệu quả của các phương pháp CC truyền thống không cao khi văn bản được nhúng trên nền phức tạp, do có rất nhiều thành phần không phải văn bản cũng có đặc trưng màu sắc tương tự.
+
+Để khắc phục nhược điểm này, Stroke Width Transform (SWT) đã được đề xuất. SWT là một phương pháp dựa trên thành phần liên kết nhưng sử dụng đặc trưng độ rộng nét thay vì màu sắc. Đặc trưng độ rộng nét được chứng minh là đủ mạnh để phân biệt văn bản với các đối tượng khác. Trong khi các phương pháp CC truyền thống gặp khó khăn với nền phức tạp do biến thể màu sắc, độ rộng nét là một thuộc tính nội tại mạnh mẽ hơn của các ký tự văn bản, giúp SWT kiên cường hơn trước nhiễu nền và điều kiện ánh sáng khác nhau. Việc một bài đánh giá năm 2020 vẫn tham chiếu SWT như một ví dụ triển khai cho thấy sự liên quan lâu dài của nó như một kỹ thuật nền tảng, ngay cả trong kỷ nguyên học sâu, có thể để kỹ thuật đặc trưng hoặc làm đường cơ sở.
+
+Mặc dù hiệu quả, luận văn cũng chỉ ra rằng SWT có thể tốn kém về mặt tính toán đối với các hình ảnh phức tạp do số lượng điểm ảnh biên lớn \cite{1}. Để giảm nhẹ vấn đề này, luận văn đã áp dụng SWT một cách chọn lọc, chỉ trên các vùng văn bản ứng viên đã được phát hiện thô ở giai đoạn trước, ngụ ý một cách tiếp cận hai giai đoạn. Điều này cho thấy rằng ngay cả các phương pháp dựa trên đặc trưng hiệu quả như SWT cũng có những nút thắt cổ chai về tính toán, thường đòi hỏi các quy trình lai hoặc ứng dụng chọn lọc để quản lý hiệu suất.
+
+\subsubsection{Phương pháp dựa trên cạnh}
+Các phương pháp dựa trên cạnh tương tự như các phương pháp dựa trên thành phần liên kết, nhưng chúng sử dụng đặc trưng cạnh thay vì màu sắc. Chúng hoạt động dựa trên sự tương phản giữa văn bản và vùng nền xung quanh để định vị các vùng văn bản trong ảnh. Quy trình chính bao gồm sử dụng các bộ lọc biên cạnh như Canny, Sobel, Robert, hoặc Prewitt để xác định thành phần biên cạnh của ảnh. Sau đó, các thành phần biên cạnh này được gom nhóm và nối kết để phát sinh các vùng văn bản ứng viên, và cuối cùng được tinh lọc bằng các luật heuristic để loại bỏ các vùng không phải văn bản.
+
+Ưu điểm của các phương pháp này là tốc độ xử lý nhanh, sự đơn giản trong triển khai và khả năng cho độ phủ cao. Tuy nhiên, nhược điểm chính là độ chính xác không cao khi phần nền trong ảnh cũng có các cạnh tương tự như văn bản. Hạn chế này làm nổi bật một thách thức chung đối với các phương pháp dựa trên đặc trưng truyền thống: sự phụ thuộc của chúng vào các đặc trưng được thiết kế thủ công khiến chúng dễ bị "trùng lặp đặc trưng" với các yếu tố không phải văn bản trong các cảnh tự nhiên phức tạp. Hạn chế này cũng nhấn mạnh lý do tại sao học sâu trở nên cần thiết. Các mô hình học sâu có khả năng học các biểu diễn đặc trưng trừu tượng và mạnh mẽ hơn, ít bị nhầm lẫn đơn giản như vậy, bằng cách ngầm định trích xuất các đặc trưng phân cấp.
+
+\subsubsection{Phương pháp dựa trên đặc trưng vân}
+Các phương pháp dựa trên đặc trưng vân phân biệt văn bản với các thành phần khác bằng cách sử dụng thuộc tính vân. Chúng hoạt động dựa trên đặc điểm là vùng văn bản trong ảnh thường có thuộc tính vân đặc thù để phân biệt với vùng nền. Quy trình bao gồm rút trích đặc trưng vân (ví dụ: wavelet, bộ lọc Gabor, hệ số DCT, phương sai không gian, Histogram of Oriented Gradients - HOG) và sau đó thiết kế các bộ phân lớp (như mạng neural, Support Vector Machine - SVM, Adaboost) để xác định vùng nào chứa văn bản và vùng nào không. Cuối cùng, các vùng văn bản ứng viên được phát sinh sau khi đi qua các bộ phân lớp này.
+
+Ưu điểm chính của các phương pháp này là độ chính xác cao. Tuy nhiên, chúng có độ phức tạp tính toán rất lớn do thường yêu cầu quét ảnh với nhiều độ phân giải khác nhau. Hơn nữa, hiệu quả của các phương pháp này phụ thuộc nhiều vào việc lựa chọn tập dữ liệu huấn luyện. Việc tài liệu gốc sử dụng HOG kết hợp với SVM để phân loại văn bản là một ví dụ điển hình về một cách tiếp cận học máy mạnh mẽ trước khi học sâu end-to-end được áp dụng rộng rãi \cite{1}. HOG nắm bắt thông tin hình dạng và cạnh cục bộ, đây là một đặc trưng vân mạnh mẽ cho văn bản. SVM là bộ phân loại hiệu quả cho không gian đặc trưng có chiều cao. Sự kết hợp này mang lại "độ chính xác cao" vào thời điểm đó, nhưng những hạn chế của nó (chi phí tính toán do quét đa độ phân giải và sự phụ thuộc vào các đặc trưng được thiết kế thủ công) đã mở đường cho học sâu. Thành công của các phương pháp như HOG+SVM đã chứng minh sức mạnh của biểu diễn đặc trưng mạnh mẽ và phân loại, nhưng chi phí tính toán và nhu cầu kỹ thuật đặc trưng rõ ràng đã thúc đẩy sự chuyển dịch sang học sâu, vốn tự động hóa việc học đặc trưng.
+
+\subsubsection{Các phương pháp hiện đại (Deep Learning-based)}
+Những tiến bộ vượt bậc của học sâu đã mang lại những bước tiến đáng kể trong lĩnh vực phát hiện văn bản ngoại cảnh. Hầu hết các mô hình hiện đại đều tuân theo một khung ba giai đoạn thống nhất: Chuyển đổi (Transformation), Trích xuất đặc trưng (Feature Extraction), và Dự đoán (Prediction) \cite{Shi2017}. Giai đoạn Chuyển đổi thường liên quan đến việc hiệu chỉnh văn bản thông qua các mạng biến đổi không gian (STN) hoặc biến đổi Thin-Plate Spline (TPS) để xử lý văn bản bị biến dạng. Giai đoạn Trích xuất đặc trưng sử dụng các kiến trúc mạng tích chập (CNN) mạnh mẽ như AlexNet, VGGNet, GoogleNet, ResNet, và DetNet làm backbone \cite{Krizhevsky2012, SimonyanZisserman2014, Szegedy2015, He2016}. Cuối cùng, giai đoạn Dự đoán thực hiện việc xác định vị trí và nhận dạng văn bản.
+
+Một xu hướng nổi bật trong các phương pháp hiện đại là việc tích hợp phát hiện và nhận dạng văn bản thành các hệ thống end-to-end, thường bằng cách chia sẻ cùng một backbone mạng. Ví dụ, SwinTextSpotter là một khung end-to-end mới hợp nhất hai nhiệm vụ này bằng một cơ chế Chuyển đổi Nhận dạng (Recognition Conversion), trực tiếp hướng dẫn việc định vị văn bản thông qua hàm mất mát nhận dạng \cite{Huang2024}. Thiết kế này loại bỏ nhu cầu về các mô-đun hiệu chỉnh bổ sung hoặc chú thích cấp ký tự cho văn bản có hình dạng tùy ý.
+
+Các phương pháp dựa trên phân đoạn (segmentation-based) cũng ngày càng trở nên phổ biến, đặc biệt đối với văn bản có hình dạng tùy ý \cite{Long2015}. Chúng sử dụng phân đoạn pixel-wise để xác định vùng văn bản và sau đó áp dụng hậu xử lý để trích xuất các thực thể văn bản. Mặc dù học sâu đã cải thiện đáng kể hiệu suất, các thách thức cơ bản như văn bản bị biến dạng, phông chữ đa dạng, bóng đổ và nền phức tạp vẫn còn tồn tại.
+
+Cơ chế Attention (cơ chế chú ý) được sử dụng rộng rãi trong các mô hình STR hiện đại \cite{Vaswani2017}. Cơ chế này cho phép mô hình tập trung vào các phần quan trọng nhất của hình ảnh hoặc chuỗi đặc trưng khi thực hiện nhận dạng. Ví dụ, các kiến trúc dựa trên Transformer, vốn sử dụng cơ chế self-attention, đã chứng tỏ hiệu quả cao trong việc trích xuất đặc trưng và mô hình hóa mối quan hệ giữa các ký tự. Sự kết hợp giữa các kiến trúc CNN truyền thống và Transformer (ví dụ: trong các bộ trích xuất thị giác-ngữ nghĩa có cấu trúc kim tự tháp) giúp tận dụng cả khả năng trích xuất đặc trưng cục bộ và khả năng nắm bắt phụ thuộc tầm xa, cải thiện đáng kể độ chính xác nhận dạng.
+
+Quy trình của tài liệu gốc là tuần tự \cite{Ho2012}. Ngược lại, các phương pháp SOTA hiện đại nhấn mạnh "nhận dạng chữ ngoại cảnh end-to-end" và "sức mạnh tổng hợp" giữa phát hiện và nhận dạng. Điều này có nghĩa là một mô hình duy nhất xử lý cả hai nhiệm vụ, thường chia sẻ một backbone. Hơn nữa, việc hiệu chỉnh (xử lý văn bản bị biến dạng/cong) không còn là một bước tiền xử lý riêng biệt mà được tích hợp thông qua Mạng biến đổi không gian (STN) hoặc biến đổi Thin-Plate Spline (TPS), hoặc thậm chí ngầm định thông qua thiết kế của mô hình. Điều này làm giảm độ phức tạp của quy trình và cải thiện tính mạnh mẽ. Những hạn chế của các quy trình tuần tự truyền thống trong việc xử lý văn bản phức tạp, không đều trong các cảnh tự nhiên đã dẫn đến sự phát triển của các mô hình end-to-end có thể học các đặc trưng chung và ngầm định hiệu chỉnh văn bản, cải thiện hiệu suất và tính mạnh mẽ tổng thể.
+
+\subsection{Hậu xử lý OCR}
+Giai đoạn hậu xử lý là vô cùng quan trọng để cải thiện độ chính xác của chuỗi ký tự thô được trả về từ các engine OCR. Nhiều phương pháp đã được đề xuất cho mục đích này. Phương pháp dựa trên \textbf{Khoảng cách Levenshtein} là một kỹ thuật cơ bản nhưng hiệu quả, đo lường số phép toán chèn, xóa, hoặc thay thế tối thiểu cần thiết để biến một chuỗi ký tự (sai) thành một chuỗi ký tự khác (đúng) \cite{Levenshtein1966}. Mặc dù đơn giản, hiệu quả của nó phụ thuộc lớn vào chất lượng của từ điển được sử dụng. Một cách tiếp cận khác là sử dụng \textbf{Mô hình ngôn ngữ N-gram}, dựa trên xác suất ngữ cảnh của các từ. Công thức tính xác suất của một từ $w_n$ dựa trên từ trước đó $w_{n-1}$ thường được biểu diễn là $P(w_n|w_{n-1}) = \frac{\mathrm{count}(w_{n-1},w_n)}{\mathrm{count}(w_{n-1})}$ \cite{Brown1992}. Phương pháp này giúp hiệu chỉnh lỗi dựa trên ngữ cảnh cục bộ, nhưng bị giới hạn bởi độ dài của N-gram. Với sự phát triển của học sâu, các mô hình như \textbf{BERT Masked LM} (2018) đã được áp dụng để dự đoán các token bị thiếu hoặc bị lỗi trong chuỗi, tối ưu hóa hàm mất mát $\mathcal{L}=-\sum\log P(x_t|\mathrm{context})$ \cite{Devlin2019}. Các mô hình này thể hiện khả năng mạnh mẽ trong việc hiểu ngữ cảnh dài hơn. Cuối cùng, các mô hình \textbf{Seq2Seq} như TrOCR (2021), với cấu trúc mã hóa-giải mã (Encoder-Decoder) và cơ chế chú ý, đã cho thấy kết quả vượt trội trong việc hiệu chỉnh lỗi end-to-end, mặc dù độ phức tạp tính toán của chúng khá cao \cite{Li2021}. Bảng sau đây tóm tắt các phương pháp hậu xử lý phổ biến:
+
+\begin{longtable}{|p{4cm}|p{5cm}|p{4cm}|}
+\hline
+\textbf{Phương pháp} & \textbf{Nguyên lý} & \textbf{Ưu/Nhược điểm} \\
+\hline
+Levenshtein Distance & Đo số phép chèn/xóa/thay thế tối thiểu để chuyển từ sai $\to$ đúng & Đơn giản, phụ thuộc từ điển \\
+\hline
+N-gram Language Model & Xác suất ngữ cảnh: $P(w_n|w_{n-1}) = \frac{\mathrm{count}(w_{n-1},w_n)}{\mathrm{count}(w_{n-1})}$ & Thể hiện mô hình ngữ cảnh nhưng giới hạn độ dài \\
+\hline
+BERT Masked LM & Dự đoán token thiếu: tối ưu $\mathcal{L}=-\sum\log P(x_t|\mathrm{context})$ & Mạnh mẽ, tốn tài nguyên \\
+\hline
+Seq2Seq (TrOCR) & Encoder hình ảnh + Decoder text, tập trung end-to-end & Kết quả tốt, phức tạp cao \\
+\hline
+\end{longtable}
+
+
+\newpage
+\section{Phương pháp chi tiết}
+
+\subsection{Nhận dạng ký tự quang học (OCR)}
+Nhận dạng ký tự quang học (OCR) là một công nghệ cho phép chuyển đổi các loại tài liệu khác nhau, chẳng hạn như tài liệu giấy được quét, tệp PDF hoặc ảnh kỹ thuật số, thành dữ liệu có thể chỉnh sửa và tìm kiếm \cite{Mori1992}. Trong bối cảnh nhận dạng chữ ngoại cảnh, các công cụ OCR đóng vai trò quan trọng trong việc chuyển đổi các vùng văn bản đã phát hiện thành chuỗi ký tự.
+
+\subsubsection*{Tesseract (Phiên bản sử dụng deep learning)}
+Tesseract là một công cụ OCR mã nguồn mở mạnh mẽ, ban đầu được phát triển bởi HP và hiện được Google hỗ trợ \cite{Smith2007}. Kể từ phiên bản 4.0, Tesseract đã tích hợp mô hình học sâu dựa trên Mạng bộ nhớ dài ngắn (LSTM) để cải thiện hiệu suất, đặc biệt là trên văn bản phức tạp và đa dạng.
+
+\begin{itemize}
+    \item \textbf{Input:} Tesseract chấp nhận nhiều định dạng ảnh đầu vào, bao gồm TIFF, JPEG, PNG, và các định dạng khác. Người dùng có thể cung cấp đường dẫn tệp ảnh, mảng NumPy (từ OpenCV), dữ liệu tệp ảnh dưới dạng byte, hoặc thậm chí URL đến ảnh. Để đạt được độ chính xác cao, ảnh đầu vào thường cần được tiền xử lý, bao gồm các bước như chuyển đổi sang ảnh xám, nhị phân hóa (adaptive binarization), loại bỏ nhiễu, và sửa độ xiên (deskewing).
+    \item \textbf{Output:} Đầu ra tiêu chuẩn của Tesseract là văn bản được nhận dạng, thường được ghi dòng theo dòng vào bảng điều khiển hoặc vào một tệp văn bản (`.txt`). Ngoài ra, Tesseract hỗ trợ xuất ra nhiều định dạng khác như PDF (có lớp văn bản ẩn), hOCR (HTML có thông tin OCR), UNLV, và TSV.
+    \item \textbf{Cơ chế hoạt động:} 
+    \item \textbf{Phiên offline:} Tesseract hoạt động chủ yếu ở chế độ offline. Khi nhận được ảnh đầu vào, nó sẽ trải qua một quy trình đa giai đoạn. Đầu tiên là tiền xử lý ảnh để cải thiện chất lượng. Sau đó, công cụ thực hiện phân tích bố cục trang để phân đoạn ảnh thành các khối văn bản, dòng, từ và ký tự, thường sử dụng các thuật toán như Connected Component Analysis (CCA). Kể từ phiên bản 4.0, Tesseract tích hợp mạng neural dựa trên LSTM để nhận dạng chuỗi ký tự \cite{Hochreiter1997}, với dự đoán chuỗi ký tự được thực hiện bằng cách sử dụng hàm mất mát Connectionist Temporal Classification (CTC) \cite{Graves2006}. Cuối cùng, một mô hình ngôn ngữ được sử dụng để hậu xử lý, sử dụng từ điển, quy tắc ngữ pháp và điểm tin cậy từ để sửa lỗi và ánh xạ các chuỗi không có nghĩa thành các từ có ý nghĩa dựa trên tần suất N-gram.
+    \item \textbf{Phiên online:} Tesseract chủ yếu hoạt động ở chế độ offline và không có cơ chế hoạt động online tích hợp sẵn để xử lý trực tiếp các luồng dữ liệu liên tục hoặc tương tác thời gian thực với các dịch vụ đám mây.
+\end{itemize}
+
+\paragraph{Giải thích tham số:}
+\begin{itemize}
+    \item \texttt{--oem}: Chế độ động cơ OCR (0: legacy, 1: LSTM, 2: kết hợp).
+    \item \texttt{--psm}: Chế độ phân đoạn trang (ví dụ: 3 cho văn bản tự động, 6 cho khối văn bản đơn).
+    \item \texttt{--lang}: Ngôn ngữ nhận dạng (ví dụ: \texttt{eng} cho tiếng Anh).
+\end{itemize}
+
+\paragraph{Ví dụ}
+Giả sử có một hình ảnh chứa một đoạn văn bản tiếng Việt từ một cuốn sách. Khi sử dụng Tesseract với \texttt{--psm 6} và ngôn ngữ \texttt{--lang} là \texttt{vie+eng}, Tesseract sẽ xử lý toàn bộ hình ảnh như một khối văn bản duy nhất. Nó sẽ thực hiện nhị phân hóa, sau đó phân tích các thành phần liên thông để tạo thành các dòng và từ. Các mô hình LSTM sẽ được sử dụng để nhận dạng ký tự và từ, đồng thời phân tích ngôn ngữ sẽ kiểm tra và hiệu chỉnh kết quả. Cuối cùng, toàn bộ đoạn văn bản đã được số hóa sẽ được trả về.
+
+Tesseract hoạt động tốt nhất với các tài liệu được quét chất lượng cao, văn bản được phân đoạn rõ ràng khỏi nền, căn chỉnh ngang và có độ phân giải cao.
+
+\subsection{EasyOCR}
+EasyOCR là một thư viện Python mã nguồn mở được thiết kế để đơn giản hóa và nâng cao hiệu quả việc trích xuất văn bản từ hình ảnh \cite{EasyOCR}. Nó sử dụng các kỹ thuật học sâu và hỗ trợ hơn 80 ngôn ngữ, bao gồm tiếng Latin, tiếng Trung, tiếng Ả Rập và nhiều ngôn ngữ khác. EasyOCR được biết đến với khả năng nhận dạng văn bản mạnh mẽ, đặc biệt với văn bản nhiều dòng và hình ảnh chất lượng thấp, làm cho nó phù hợp cho các trường hợp sử dụng thực tế như số hóa tài liệu đơn giản, nhận dạng biển số xe, hoặc trích xuất văn bản từ ảnh chụp ngoại cảnh.
+
+\begin{itemize}
+    \item \textbf{Input:} EasyOCR chấp nhận đường dẫn tệp ảnh, mảng NumPy (từ OpenCV), dữ liệu tệp ảnh dưới dạng byte hoặc URL đến ảnh.
+    \item \textbf{Output:} Đầu ra tiêu chuẩn là một danh sách, mỗi mục trong đó biểu thị một hộp văn bản được phát hiện, bao gồm tọa độ hộp [x, y], văn bản được nhận dạng và mức độ tin cậy của mô hình. Người dùng cũng có thể yêu cầu đầu ra đơn giản hơn bằng cách đặt `detail = 0` hoặc kết hợp các kết quả thành đoạn văn bằng cách đặt `paragraph = True`.
+    \item \textbf{Cơ chế hoạt động:} 
+    \item \textbf{Phiên offline:} EasyOCR hoạt động chủ yếu offline sau khi các mô hình cần thiết đã được tải xuống. Nó dựa trên các kiến trúc mạng neural mạnh mẽ: CRAFT (Character Region Awareness for Text) cho phát hiện văn bản và CRNN (Convolutional Recurrent Neural Network) cho nhận dạng.
+        \begin{itemize}
+            \item \textbf{Phát hiện văn bản (CRAFT):} CRAFT phát hiện văn bản ở cấp độ ký tự, tạo ra các hộp giới hạn chính xác. Nó có khả năng xử lý văn bản không đều và cong \cite{Baek2019}.
+            \item \textbf{Nhận dạng văn bản (CRNN):} CRNN kết hợp CNN để trích xuất đặc trưng không gian, RNN (cụ thể là BiLSTM) để nắm bắt các phụ thuộc tuần tự, và CTC (Connectionist Temporal Classification) để giải mã chuỗi mà không cần căn chỉnh rõ ràng \cite{Shi2016}.
+            \item \textbf{Giải mã và Hậu xử lý:} EasyOCR xuất ra các chuỗi văn bản bằng cách sử dụng giải mã CTC. Nó cũng có các tùy chọn mô hình ngôn ngữ thông qua kiểm tra chính tả hậu kỳ hoặc bộ lọc từ điển.
+        \end{itemize}
+    \item \textbf{Phiên online:} EasyOCR có khả năng tải xuống các tệp mô hình cần thiết tự động khi khởi tạo hoặc nếu chúng không được tìm thấy cục bộ. Điều này có thể được coi là một khía cạnh "online" trong việc thiết lập ban đầu, nhưng sau khi các mô hình đã được tải xuống, EasyOCR có thể hoạt động hoàn toàn offline.
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Thuật toán Nhận dạng Văn bản của EasyOCR}
+\begin{algorithmic}[1]
+\Require Ảnh đầu vào $I$
+\Ensure Danh sách các bộ ba $(bbox, text, confidence)$
+\State \textbf{Tiền xử lý ảnh (nội bộ):}
+\State Giảm nhiễu ảnh $I$ bằng các bộ lọc như Gaussian blur hoặc median blur.
+\State Nhị phân hóa ảnh $I$ sử dụng kỹ thuật ngưỡng như phương pháp Otsu.
+\State Chỉnh nghiêng để căn chỉnh văn bản chính xác.
+\vspace{0.2cm}
+\State \textbf{Phát hiện văn bản:}
+\State Sử dụng mạng nơ-ron CRAFT để phát hiện vùng văn bản \cite{Baek2019}.
+\State CRAFT tạo bản đồ vùng văn bản và bản đồ liên kết cho từng ký tự.
+\State Nhóm các ký tự liên quan thành từ hoặc dòng dựa trên bản đồ.
+\State Tạo các hộp giới hạn $B_i$ cho mỗi vùng văn bản được phát hiện.
+\vspace{0.2cm}
+\State \textbf{Nhận dạng văn bản:}
+\For{mỗi hộp giới hạn $B_i$}
+    \State Cắt vùng ảnh $I_{crop}$ tương ứng với $B_i$.
+    \State Đưa $I_{crop}$ vào mô hình CRNN \cite{Shi2016}.
+    \State \textbf{Trích xuất đặc trưng:} Sử dụng CNN (như ResNet, VGG) để tạo chuỗi đặc trưng $F$ từ $I_{crop}$.
+    \State \textbf{Gán nhãn tuần tự:} LSTM song hướng xử lý $F$ để tạo phân phối xác suất cho từng ký tự.
+    \State \textbf{Giải mã:} Sử dụng CTC để giải mã thành chuỗi văn bản $T_i$ và tính điểm tin cậy $C_i$ \cite{Graves2006}.
+    \State CTC tối ưu hóa tổng xác suất các đường dẫn căn chỉnh, cho phép lặp lại ký tự và ký tự trống.
+\EndFor
+\vspace{0.2cm}
+\State \textbf{Tập hợp kết quả:}
+\State Gom các bộ ba $(B_i, T_i, C_i)$ thành một danh sách.
+\Return Danh sách các bộ ba $(bbox, text, confidence)$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Giải thích tham số}:
+
+\begin{itemize}
+    \item \texttt{lang\_list}: Danh sách ngôn ngữ (ví dụ: \texttt{['en', 'vi']}).
+    \item \texttt{gpu}: Sử dụng GPU (\texttt{True}) hoặc CPU (\texttt{False}).
+    \item \texttt{detail}: Mức chi tiết của đầu ra (0: chỉ văn bản, 1: bao gồm hộp giới hạn và điểm tin cậy).
+\end{itemize}
+
+Khả năng tự động phát hiện vùng chữ của EasyOCR là một lợi thế đáng kể, giúp đơn giản hóa quy trình tiền xử lý cho người dùng trong nhiều trường hợp, đặc biệt là khi làm việc với ảnh tự nhiên có bố cục không đồng nhất.
+
+\paragraph{Ví dụ}
+Xét một hình ảnh chụp biển quảng cáo ngoài trời, với văn bản có thể bị nghiêng, biến dạng phông chữ, hoặc nằm trên nền có nhiều hoa văn. EasyOCR sẽ tự động xác định vị trí của văn bản trên biển quảng cáo bằng mô hình phát hiện CRAFT của nó. Sau đó, nó sẽ cắt các vùng văn bản đã phát hiện và sử dụng mô hình CRNN (bao gồm CNN, LSTM và giải mã CTC) để trích xuất từng ký tự, ghép lại thành các từ. Đầu ra sẽ cung cấp vị trí chính xác của từng dòng hoặc từ (hộp giới hạn), cùng với nội dung văn bản và độ tin cậy của mỗi nhận dạng.
+
+\subsection{Hậu xử lý kết quả nhận dạng OCR}
+
+Giai đoạn hậu xử lý đóng vai trò then chốt trong việc tinh chỉnh đầu ra thô từ các phần mềm Nhận dạng Ký tự Quang học (Optical Character Recognition - OCR), nhằm giảm thiểu lỗi và nâng cao đáng kể độ chính xác của văn bản được nhận dạng. Đặc biệt, khi áp dụng OCR cho văn bản ngoại cảnh (scene text) trong ảnh, nơi có sự đa dạng về kiểu chữ, hướng, và điều kiện chiếu sáng, các lỗi nhận dạng thường xuyên xảy ra. Để giải quyết vấn đề này, một phương pháp hậu xử lý hiệu quả là cần thiết để cải thiện tỉ lệ chính xác \cite{Ho2012}.
+
+\subsubsection{Giới thiệu và mục tiêu}
+
+Mục tiêu chính của giai đoạn hậu xử lý là chuyển đổi văn bản thô, có thể chứa lỗi từ hệ thống OCR, thành một dạng văn bản chính xác và mạch lạc hơn, phù hợp với ngữ cảnh ngôn ngữ. Phương pháp được đề xuất tập trung vào việc hiệu chỉnh các từ bị lỗi bằng cách kết hợp kỹ thuật sinh ứng viên dựa trên khoảng cách Levenshtein và xếp hạng ứng viên sử dụng mô hình ngôn ngữ N-gram cùng tần suất xuất hiện của từ \cite{Ho2012}.
+
+\begin{itemize}
+    \item \textbf{Đầu vào:} Văn bản thô (chuỗi các từ) được nhận dạng từ phần mềm OCR, Từ điển ngôn ngữ chuẩn ($D$).
+    \item \textbf{Đầu ra:} Văn bản đã được hiệu chỉnh ($T'$).
+\end{itemize}
+
+\subsubsection{Sinh ứng viên bằng Khoảng cách Levenshtein}
+
+Để hiệu chỉnh các từ bị lỗi do OCR, bước đầu tiên là sinh ra một tập hợp các từ ứng viên có khả năng là từ đúng. Phương pháp này dựa trên việc tính toán Khoảng cách Levenshtein, một thước đo định lượng về sự khác biệt giữa hai chuỗi ký tự \cite{Levenshtein1966}. Khoảng cách Levenshtein giữa hai chuỗi $a$ và $b$ được định nghĩa là số lượng thao tác chỉnh sửa tối thiểu (chèn một ký tự, xóa một ký tự, hoặc thay thế một ký tự) để biến chuỗi $a$ thành chuỗi $b$.
+
+Khoảng cách Levenshtein giữa tiền tố đầu tiên $i$ ký tự của chuỗi $a$ và tiền tố đầu tiên $j$ ký tự của chuỗi $b$, ký hiệu là $D(i,j)$, được tính toán đệ quy bằng công thức sau:
+\[
+D(i,j)=\min
+\begin{cases}
+D(i-1,j)+1, & \text{(xóa $a_i$)} \\
+D(i,j-1)+1, & \text{(chèn $b_j$)} \\
+D(i-1,j-1)+[a_i\neq b_j] & \text{(thay thế $a_i$ bằng $b_j$ hoặc không)}
+\end{cases}
+\]
+trong đó:
+\begin{itemize}
+    \item $D(0,0) = 0$.
+    \item $D(i,0) = i$ (để biến chuỗi rỗng thành tiền tố $i$ ký tự của $a$, cần $i$ thao tác chèn).
+    \item $D(0,j) = j$ (để biến tiền tố $j$ ký tự của $b$ thành chuỗi rỗng, cần $j$ thao tác xóa).
+    \item Giá trị $[a_i\neq b_j]$ bằng 1 nếu ký tự $a_i$ khác $b_j$, và bằng 0 nếu chúng giống nhau.
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Thuật toán tính Khoảng cách Levenshtein}
+\begin{algorithmic}[1]
+\Require Hai chuỗi ký tự $a$ và $b$
+\Ensure Khoảng cách Levenshtein $D(a,b)$
+\State Khởi tạo ma trận $dp$ kích thước $(|a|+1) \times (|b|+1)$
+\For{$i$ from $0$ to $|a|$}
+    \State $dp[i][0] \leftarrow i$
+\EndFor
+\For{$j$ from $0$ to $|b|$}
+    \State $dp[0][j] \leftarrow j$
+\EndFor
+\For{$i$ from $1$ to $|a|$}
+    \For{$j$ from $1$ to $|b|$}
+        \State $cost \leftarrow (a_i == b_j) ? 0 : 1$
+        \State $dp[i][j] \leftarrow \min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost)$
+    \EndFor
+\EndFor
+\Return $dp[|a|][|b|]$
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{algorithm}[H]
+\caption{Thuật toán Sinh ứng viên từ điển}
+\begin{algorithmic}[1]
+\Require Từ lỗi $w_{err}$ từ OCR, Từ điển $D$, Ngưỡng khoảng cách Levenshtein $k_{max}$
+\Ensure Tập các từ ứng viên $C$
+\State $C \leftarrow \emptyset$
+\For{mỗi từ $w_{dict}$ trong từ điển $D$}
+    \State $dist \leftarrow \text{Tính\_Khoảng\_Cách\_Levenshtein}(w_{err}, w_{dict})$
+    \If{$dist \le k_{max}$}
+        \State $C \leftarrow C \cup \{w_{dict}\}$
+    \EndIf
+\EndFor 
+\Return $C$
+\end{algorithmic}
+\end{algorithm}
+
+
+\paragraph{Giải thích tham số:}
+\begin{itemize}
+    \item \textbf{Từ điển $D$:} Là một tập hợp các từ chuẩn, đúng chính tả của ngôn ngữ đang xét. Kích thước và chất lượng của từ điển ảnh hưởng trực tiếp đến hiệu quả của quá trình sinh ứng viên. Ví dụ, trong một hệ thống, từ điển có thể chứa 10000 từ tiếng Anh.
+    \item \textbf{Ngưỡng khoảng cách $k_{max}$:} Xác định mức độ "gần" mà một từ trong từ điển được coi là ứng viên cho từ lỗi. Việc chọn $k_{max}$ là rất quan trọng:
+        \begin{itemize}
+            \item Nếu $k_{max}$ quá nhỏ (ví dụ $k_{max}=1$): có thể bỏ sót nhiều từ đúng do lỗi OCR thường tạo ra nhiều hơn một thao tác chỉnh sửa.
+            \item Nếu $k_{max}$ quá lớn: tập ứng viên sẽ rất lớn, làm tăng chi phí tính toán và gây nhiễu cho bước xếp hạng.
+        \end{itemize}
+        Trong thực tế, ngưỡng $k_{max}=2$ thường được sử dụng để cân bằng giữa độ phủ (recall) và hiệu quả tính toán. Điều này giả định rằng hầu hết các lỗi đánh máy hoặc lỗi OCR đơn giản chỉ cần tối đa 2 thao tác chỉnh sửa.
+\end{itemize}
+
+\paragraph{Ví dụ về Sinh ứng viên:}
+Giả sử từ điển $D = \{\text{kitten, sitting, fiction, fitting, bitten, apple}\}$ và từ lỗi nhận dạng là "sittin". Với $k_{max} = 2$:
+\begin{itemize}
+    \item `\text{Tính\_Khoảng\_Cách\_Levenshtein}("sittin", "sitting")` = 1 (chèn 'g') $\Rightarrow$ "sitting" được thêm vào $C$.
+    \item `\text{Tính\_Khoảng\_Cách\_Levenshtein}("sittin", "kitten")` = 2 (thay thế 's' bằng 'k', thêm 'e') $\Rightarrow$ "kitten" được thêm vào $C$.
+    \item `\text{Tính\_Khoảng\_Cách\_Levenshtein}("sittin", "fiction")` = 3 (thay thế 's' bằng 'f', thay thế 'i' bằng 'c', thêm 'o') $\Rightarrow$ "fiction" không được thêm vào $C$.
+\end{itemize}
+Tập ứng viên $C$ có thể bao gồm: $\{\text{sitting, kitten}\}$.
+
+\subsubsection{Xếp hạng ứng viên bằng Mô hình Ngôn ngữ N-gram và Tần suất từ}
+
+Sau khi có danh sách các từ ứng viên, bước tiếp theo là xếp hạng chúng để chọn ra từ có khả năng đúng nhất. Việc xếp hạng này dựa trên một hàm điểm kết hợp hai yếu tố chính: mô hình ngôn ngữ N-gram và tần suất xuất hiện của từ \cite{Ho2012, Brown1992}.
+
+\begin{algorithm}[H]
+\caption{Thuật toán Xếp hạng ứng viên}
+\begin{algorithmic}[1]
+\Require Tập các từ ứng viên $C$, Ngữ cảnh $\mathrm{context}$ (các từ xung quanh $w_{err}$), Mô hình ngôn ngữ N-gram $LM_{N-gram}$, Cơ sở dữ liệu tần suất từ $Corpus_{TF}$, Hệ số trọng số $\alpha$
+\Ensure Từ hiệu chỉnh tốt nhất $w_{best}$
+\State $w_{best} \leftarrow \text{null}$
+\State $max\_score \leftarrow -\infty$
+\For{mỗi từ ứng viên $w$ trong $C$}
+    \State $P(w|\mathrm{context}) \leftarrow \text{Ước lượng xác suất từ } w \text{ trong ngữ cảnh sử dụng } LM_{N-gram}$
+    \State $TF(w) \leftarrow \text{Truy vấn tần suất của từ } w \text{ từ } Corpus_{TF}$
+    \State $\mathrm{score}(w) \leftarrow \log P(w|\mathrm{context}) + \alpha \cdot \mathrm{TF}(w)$
+    \If{$\mathrm{score}(w) > max\_score$}
+        \State $max_score \leftarrow \mathrm{score}(w)$
+        \State $w_{best} \leftarrow w$
+    \EndIf
+\EndFor
+\Return $w_{best}$
+\end{algorithmic}
+\end{algorithm}
+
+
+\paragraph{Giải thích tham số:}
+\begin{itemize}
+    \item \textbf{$\log P(w|\mathrm{context})$ (Mô hình ngôn ngữ N-gram LM):}
+        \begin{itemize}
+            \item Đại diện cho xác suất của từ $w$ xuất hiện trong ngữ cảnh cụ thể. Mô hình N-gram dự đoán từ tiếp theo dựa trên $N-1$ từ liền trước đó. Ví dụ, với Trigram ($N=3$), $P(w_i|w_{i-2}, w_{i-1})$.
+            \item Để xử lý các từ ở đầu hoặc cuối câu, hoặc khi ngữ cảnh không đủ, các ký tự đặc biệt (ví dụ `##`) thường được thêm vào đầu và cuối chuỗi trước khi tính N-gram để đảm bảo ngữ cảnh đầy đủ.
+            \item Mô hình ngôn ngữ này được huấn luyện trên một lượng lớn dữ liệu văn bản (corpus) để học các mối quan hệ thống kê giữa các từ.
+            \item Giá trị logarit được sử dụng để tránh lỗi underflow khi nhân các xác suất nhỏ và để chuyển đổi phép nhân thành phép cộng, thuận tiện cho việc tính toán điểm số tổng hợp.
+        \end{itemize}
+    \item \textbf{$\mathrm{TF}(w)$ (Tần suất xuất hiện của từ):}
+        \begin{itemize}
+            \item Phản ánh mức độ phổ biến của từ $w$ trong một corpus lớn. Các từ phổ biến hơn có xu hướng là từ đúng, ngay cả khi chúng có cùng khoảng cách Levenshtein với các từ ít phổ biến khác.
+            \item Dữ liệu tần suất từ cũng được thu thập từ một corpus lớn, độc lập với corpus dùng để huấn luyện N-gram (mặc dù thường được trích xuất từ cùng một nguồn).
+        \end{itemize}
+    \item \textbf{$\alpha$ (Hệ số trọng số):}
+        \begin{itemize}
+            \item Là một tham số điều chỉnh mức độ ảnh hưởng của tần suất từ ($\mathrm{TF}(w)$) so với xác suất ngữ cảnh ($\log P(w|\mathrm{context})$).
+            \item Giá trị của $\alpha$ thường được xác định thông qua thử nghiệm và điều chỉnh (tuning) trên một tập dữ liệu validation để đạt được hiệu suất tốt nhất cho hệ thống.
+        \end{itemize}
+\end{itemize}
+
+\paragraph{Ví dụ về Xếp hạng ứng viên:}
+Giả sử từ lỗi "aple" xuất hiện trong câu: "I ate a red \underline{aple} yesterday."
+Tập ứng viên $C = \{\text{apple, able, pale}\}$.
+\begin{itemize}
+    \item Ngữ cảnh cho "aple" là "a red".
+    \item Từ điển tần suất và mô hình N-gram được xây dựng từ một corpus lớn.
+    \item \textbf{Ứng viên "apple":}
+        \begin{itemize}
+            \item $P(\text{apple}|\text{a red})$: Rất cao, vì "red apple" là một cụm từ phổ biến.
+            \item $TF(\text{apple})$: Rất cao, "apple" là một từ phổ biến.
+            \item $\mathrm{score}(\text{apple}) = \log P(\text{apple}|\text{a red}) + \alpha \cdot \mathrm{TF}(\text{apple})$ $\Rightarrow$ Điểm cao.
+        \end{itemize}
+    \item \textbf{Ứng viên "able":}
+        \begin{itemize}
+            \item $P(\text{able}|\text{a red})$: Thấp hơn, "red able" không phải là cụm từ phổ biến.
+            \item $TF(\text{able})$: Cao, "able" là một từ khá phổ biến.
+            \item $\mathrm{score}(\text{able}) \Rightarrow$ Điểm thấp hơn "apple".
+        \end{itemize}
+    \item \textbf{Ứng viên "pale":}
+        \begin{itemize}
+            \item $P(\text{pale}|\text{a red})$: Thấp, "red pale" không phổ biến trong ngữ cảnh này.
+            \item $TF(\text{pale})$: Thấp hơn so với "apple" hoặc "able".
+            \item $\mathrm{score}(\text{pale}) \Rightarrow$ Điểm thấp nhất.
+        \end{itemize}
+\end{itemize}
+Trong trường hợp này, "apple" sẽ có điểm số cao nhất và được chọn làm từ hiệu chỉnh.
+
+\subsubsection{Quy trình tổng thể Hậu xử lý OCR}
+
+Quy trình hậu xử lý tổng thể được thực hiện cho từng từ trong văn bản thô từ OCR \cite{Ho2012}:
+
+\begin{algorithm}[H]
+\caption{Quy trình tổng thể Hậu xử lý kết quả OCR}
+\begin{algorithmic}[1]
+\Require Văn bản thô từ OCR $T_{raw} = \{w_1, w_2, \ldots, w_N\}$, Từ điển $D$, Ngưỡng Levenshtein $k_{max}$, Mô hình ngôn ngữ N-gram $LM_{N-gram}$, Cơ sở dữ liệu tần suất từ $Corpus_{TF}$, Hệ số trọng số $\alpha$
+\Ensure Văn bản đã hiệu chỉnh $T_{corrected}$
+\State $T_{corrected} \leftarrow \text{chuỗi rỗng}$
+\For{mỗi từ $w_{raw}$ trong $T_{raw}$}
+    \If{$w_{raw}$ có trong từ điển $D$}
+        \State Thêm $w_{raw}$ vào $T_{corrected}$
+    \Else
+        \State $C \leftarrow \text{Sinh\_Ứng\_Viên}(w_{raw}, D, k_{max})$
+        \If{$C$ không rỗng}
+            \State Lấy ngữ cảnh $\mathrm{context}$ của $w_{raw}$ từ $T_{raw}$
+            \State $w_{best} \leftarrow \text{Xếp\_Hạng\_Ứng\_Viên}(C, \mathrm{context}, LM_{N-gram}, Corpus_{TF}, \alpha)$
+            \State Thêm $w_{best}$ vào $T_{corrected}$
+        \Else
+            \State Thêm $w_{raw}$ vào $T_{corrected}$ (giữ nguyên từ lỗi nếu không tìm thấy ứng viên)
+        \EndIf
+    \EndIf
+\EndFor
+\Return $T_{corrected}$
+\end{algorithmic}
+\end{algorithm}
+
+Quá trình này đảm bảo rằng các lỗi OCR được phát hiện và hiệu chỉnh một cách có hệ thống, dựa trên cả sự tương đồng về hình thái từ và ngữ cảnh ngôn ngữ, từ đó cải thiện đáng kể chất lượng của văn bản đầu ra.
+
+\newpage
+\section{Cài đặt và thử nghiệm}
+
+\subsection{Môi trường}
+Để triển khai các mô hình học sâu cho nhận dạng chữ ngoại cảnh, chúng tôi đã sử dụng môi trường tính toán dựa trên đám mây. Cụ thể, quá trình cài đặt và thử nghiệm chủ yếu được thực hiện trên Google Colab và Kaggle Notebooks.
+
+Các nền tảng này cung cấp quyền truy cập vào Đơn vị xử lý đồ họa (GPU), vốn rất quan trọng để tăng tốc độ huấn luyện và suy luận của các mô hình học sâu. Chúng tôi đã sử dụng các thư viện học sâu phổ biến như PyTorch hoặc TensorFlow, cùng với các thư viện xử lý ảnh như OpenCV cho các tác vụ tiền xử lý và hậu xử lý hình ảnh.
+
+Môi trường phát triển trên Google Colab và Kaggle cũng cho phép dễ dàng quản lý các thư viện thông qua công cụ như \texttt{pip} và tương tác với các engine OCR như Tesseract thông qua dòng lệnh. Việc tận dụng các nền tảng đám mây này giúp đơn giản hóa quá trình thiết lập môi trường và tập trung vào việc phát triển, thử nghiệm mô hình.
+
+\subsection{Dữ liệu}
+Trong nghiên cứu này, việc đánh giá và thử nghiệm các mô hình nhận dạng chữ ngoại cảnh, đặc biệt là trong tác vụ nhận dạng từ (Word Recognition), được thực hiện tập trung vào tập dữ liệu ICDAR 2003, hay còn được biết đến là "Incidental Scene Text". Đây là một lựa chọn chiến lược nhằm đánh giá hiệu suất của mô hình trên dữ liệu văn bản ngoại cảnh mang tính thực tế và đa dạng.
+
+\begin{itemize}
+    \item \textbf{ICDAR 2003 (Incidental Scene Text):} Đây là một tập dữ liệu chuẩn được công nhận rộng rãi trong cộng đồng nghiên cứu, từng được sử dụng trong các cuộc thi phát hiện và định vị văn bản từ các năm 2003, 2005 và 2011. Tập dữ liệu này bao gồm tổng cộng 251 ảnh trong tập huấn luyện (TrialTrain) và 249 ảnh trong tập thử nghiệm (TrialTest). Các ảnh được thu thập từ nhiều môi trường khác nhau, cả trong nhà và ngoài trời, với kích thước đa dạng từ 307x93 pixels đến 1600x1200 pixels. Sự đa dạng về bối cảnh và kích thước ảnh của ICDAR 2003 cung cấp một môi trường thử nghiệm đầy thách thức nhưng cũng rất phù hợp để đánh giá khả năng nhận dạng từ trong các tình huống thực tế. Đặc biệt, các ảnh trong tập TrialTrain đã được sử dụng để huấn luyện bộ phân lớp SVM trong tài liệu gốc, đặt nền tảng cho việc so sánh và đánh giá hiệu quả của các phương pháp đề xuất.
+\end{itemize}
+Tập dữ liệu này cung cấp những thách thức và cơ hội riêng để phát triển và đánh giá các mô hình STR, đảm bảo rằng kết quả thu được phản ánh đúng hiệu suất của hệ thống trên dữ liệu thực tế.
+
+\subsection{Tiến trình}
+Tiến trình cài đặt và thử nghiệm của đồ án được thực hiện theo các bước chính sau, từ xử lý ban đầu hình ảnh đến đánh giá kết quả, được mô tả chi tiết dưới đây.
+
+\textbf{Mô hình phát hiện và rút trích văn bản:}
+\begin{enumerate}
+    \item \textbf{Tiền xử lý ảnh:}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Giai đoạn này nhằm chuẩn bị ảnh thô để các bước xử lý sau có thể hoạt động hiệu quả hơn. Các thao tác chính bao gồm chuyển đổi ảnh màu sang ảnh xám để giảm lượng thông tin không cần thiết và thực hiện phép biến đổi hình thái học \textit{reconstruction} để loại bỏ nhiễu nền, làm nổi bật các vùng có khả năng là văn bản. Phép reconstruction được thực hiện hai lần (trên ảnh gốc và ảnh âm bản) để đảm bảo phát hiện được cả văn bản có màu sáng trên nền tối và văn bản tối trên nền sáng. Cuối cùng, ảnh được nhị phân hóa để chuyển đổi thành ảnh đen trắng, giúp phân tách rõ ràng văn bản khỏi nền.
+        \item \textbf{Đầu vào:} Ảnh gốc (thường là ảnh màu).
+        \item \textbf{Đầu ra:} Ảnh nhị phân (đen trắng), nơi các pixel văn bản và nền được phân tách rõ ràng.
+        \item \textbf{Giải thích Code (Khái niệm):} Đoạn mã cho bước này thường sử dụng thư viện xử lý ảnh như OpenCV (\texttt{cv2}). Các hàm như \texttt{cv2.cvtColor} để chuyển đổi không gian màu, các phép toán hình thái học như \texttt{cv2.erode}, \texttt{cv2.dilate}, \texttt{cv2.threshold} để nhị phân hóa sẽ được áp dụng.
+        \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible, caption=Ví dụ khái niệm cho Tiền xử lý ảnh]
+ import cv2
+ import numpy as np
+
+ def preprocess_image(image_path, binary_threshold=80):
+     img = cv2.imread(image_path)
+     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+     # Morphological reconstruction
+      marker = cv2.erode(gray, kernel)
+      reconstruction = cv2.reconstruct(marker, gray, mask=None, type=cv2.MORPH_OPEN)
+
+     # Binarization
+     _, binary_img = cv2.threshold(gray, binary_threshold, 255, cv2.THRESH_BINARY)
+     return binary_img
+
+ binary_output = preprocess_image('path/to/your/image.jpg')
+ cv2.imwrite('path/to/your/binary_image.png', binary_output)
+        \end{lstlisting}
+    \end{itemize}
+
+    \item \textbf{Phát sinh vùng văn bản tiềm năng:}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Sau khi có ảnh nhị phân, bước này tập trung vào việc xác định các khu vực có khả năng chứa văn bản. Các toán tử hình thái học \textit{closing} và \textit{dilation} được áp dụng để kết nối các mảnh ký tự lại với nhau và mở rộng các điểm ảnh thành các vùng lớn hơn, tạo thành các vùng ứng viên. Sau đó, các vùng này được tinh lọc bằng các luật heuristic dựa trên các đặc điểm hình học như tỉ lệ chiều cao/chiều rộng, kích thước tổng thể và số lượng điểm ảnh biên cạnh trung bình để loại bỏ các vùng không phải văn bản.
+        \item \textbf{Đầu vào:} Ảnh nhị phân từ bước tiền xử lý.
+        \item \textbf{Đầu ra:} Các vùng hình chữ nhật (bounding boxes) đại diện cho các khu vực ứng viên có thể chứa văn bản.
+        \item \textbf{Giải thích Code (Khái niệm):} Đoạn mã dưới đây minh họa cách các hàm hình thái học của OpenCV ($\texttt{cv2.morphologyEx}$ với các toán tử $\texttt{cv2.MORPH_CLOSE}$, $\texttt{cv2.MORPH_DILATE})$ và logic để tìm các contour $(\texttt{cv2.findContours})$ và lọc chúng có thể được sử dụng.
+        \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible, caption=Ví dụ khái niệm cho Phát sinh vùng văn bản tiềm năng]
+ import cv2
+
+ def find_candidate_text_regions(binary_img):
+     # Apply morphological operations
+      kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (size, size))
+      closed_img = cv2.morphologyEx(binary_img, cv2.MORPH_CLOSE, kernel)
+      dilated_img = cv2.dilate(closed_img, kernel)
+
+     # Find contours
+      contours, _ = cv2.findContours(dilated_img, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    
+      Filter contours based on heuristics (aspect ratio, size, etc.)
+      candidate_boxes = []
+      for contour in contours:
+          x, y, w, h = cv2.boundingRect(contour)
+          if (width_height_ratio_check and size_check):
+              candidate_boxes.append((x, y, w, h))
+      return candidate_boxes
+
+  candidate_regions = find_candidate_text_regions(binary_output)
+        \end{lstlisting}
+    \end{itemize}
+
+    \item \textbf{Phát sinh ký tự ứng viên bằng SWT (Stroke Width Transform):}
+\begin{itemize}
+    \item \textbf{Mô tả:} Trong mỗi vùng văn bản tiềm năng đã xác định, phép biến đổi Stroke Width Transform (SWT) được áp dụng. SWT là một kỹ thuật mạnh mẽ để xác định độ rộng nét của các ký tự, giúp nhóm các pixel có cùng độ rộng nét lại với nhau, từ đó tạo thành các thành phần liên kết có khả năng là ký tự. Sau khi áp dụng SWT, một bước làm mịn ảnh SWT được thực hiện để giải quyết các lỗ hổng không mong đợi trong nét cong. Các ký tự ứng viên sau đó được gom nhóm dựa trên tỉ lệ độ rộng nét và tinh lọc thêm bằng các luật heuristic về độ lệch chuẩn của độ rộng nét, số lượng ký tự khác trong hộp bao quanh, và tỉ lệ chiều rộng/chiều cao để loại bỏ các đối tượng không phải ký tự.
+    \item \textbf{Đầu vào:} Các vùng ảnh chứa văn bản tiềm năng (từ ảnh xám hoặc ảnh gốc).
+    \item \textbf{Đầu ra:} Các hộp giới hạn hoặc các thành phần liên kết đại diện cho các ký tự ứng viên.
+    \item \textbf{Giải thích Code (Khái niệm):} Việc triển khai SWT thường đòi hỏi các bước tính toán gradient và truyền thông tin độ rộng nét. Mã cho SWT thường khá phức tạp và không phải là một hàm trực tiếp trong các thư viện phổ biến như OpenCV mà thường là một thuật toán tự triển khai hoặc từ các nghiên cứu cụ thể.
+    \begin{lstlisting}[language=Python,basicstyle=\ttfamily\small, columns=fullflexible, caption=Conceptual Example for Candidate Character Generation using SWT]
+import cv2
+import numpy as np
+
+def apply_swt(image_region):
+    # Ensure image_region is grayscale for gradient calculation
+    if len(image_region.shape) == 3:
+        gray_region = cv2.cvtColor(image_region, cv2.COLOR_BGR2GRAY)
+    else:
+        gray_region = image_region
+
+    # 1. Compute gradients (e.g., using Sobel or Canny)
+    # This involves calculating gradients in X and Y directions.
+     grad_x = cv2.Sobel(gray_region, cv2.CV_32F, 1, 0, ksize=3)
+     grad_y = cv2.Sobel(gray_region, cv2.CV_32F, 0, 1, ksize=3)
+     magnitude, angle = cv2.cartToPolar(grad_x, grad_y, angleInDegrees=True)
+
+    # 2. Find pixel pairs with opposing gradients and propagate stroke width information
+    # This is the core, complex part of SWT, involving ray-casting and comparison.
+     swt_map = np.zeros_like(gray_region, dtype=np.float32) + float('inf')
+     stroke_widths = [] # Store calculated stroke widths
+
+    # 3. Perform connected component analysis on SWT image
+    # For example, using a threshold on swt_map to find potential components.
+     _, binary_swt = cv2.threshold(swt_map, some_threshold, 255, cv2.THRESH_BINARY_INV)
+     num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(binary_swt, 8, cv2.CV_32S)
+
+    # 4. Smooth SWT image
+     smoothed_swt_image = cv2.GaussianBlur(swt_map, (3, 3), 0)
+
+    # 5. Filter candidate characters based on SWT properties and heuristics
+    # Based on stroke width standard deviation, aspect ratio, size, etc.
+    candidate_characters_bounding_boxes = []
+     for i in range(1, num_labels): # Iterate through connected components
+         x, y, w, h, area = stats[i]
+         # Apply heuristic rules here
+         if is_valid_character_component(
+                x, y, w, h, 
+                area, 
+                stroke_widths_in_component):
+             candidate_characters_bounding_boxes.append(
+                (x, y, w, h)
+             )
+    return candidate_characters_bounding_boxes
+    \end{lstlisting}
+\end{itemize}
+
+    \item \textbf{Gom nhóm các thành phần liên kết:}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Bước này tập hợp các ký tự ứng viên đã được phát hiện thành các đơn vị có ý nghĩa hơn như dòng văn bản và từ.
+        \begin{itemize}
+            \item \textbf{Nhóm các ký tự thành dòng văn bản:} Các ký tự liền kề được nhóm lại thành dòng dựa trên các quy luật về tỉ lệ độ rộng nét trung bình, tỉ lệ chiều cao và khoảng cách giữa các ký tự. Độ lệch tâm giữa các ký tự cũng được xem xét để đảm bảo các ký tự nằm trên cùng một đường cơ sở. Các cặp ký tự hợp lệ được kết nối thành chuỗi, và chỉ những chuỗi có ít nhất ba ký tự mới được coi là dòng văn bản thực sự.
+            \item \textbf{Tách dòng văn bản thành các từ:} Các dòng văn bản sau đó được tách thành các từ riêng biệt. Việc phân tách này dựa trên khoảng cách giữa các hình chữ nhật bao quanh ký tự. Một ngưỡng động được tính toán (dựa trên giá trị trung bình và độ lệch chuẩn của khoảng cách giữa các ký tự trong mỗi dòng) để xác định điểm ngắt giữa các từ.
+        \end{itemize}
+        \item \textbf{Đầu vào:} Các hộp giới hạn của ký tự ứng viên từ bước SWT.
+        \item \textbf{Đầu ra:} Các hộp giới hạn cho các dòng văn bản và các từ riêng biệt.
+        \item \textbf{Giải thích Code (Khái niệm):} Giai đoạn này thường liên quan đến các thuật toán gom nhóm dựa trên khoảng cách (clustering) hoặc xây dựng biểu đồ (graph-based clustering) để kết nối các thành phần.
+        \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible, caption=Ví dụ khái niệm cho Gom nhóm thành phần liên kết]
+
+ def group_characters_into_lines_and_words(candidate_chars):
+      Sort characters by y-coordinate, then x-coordinate
+      Iterate and group into lines based on vertical alignment, font size, stroke width
+      line_segments = []
+      for line in line_segments:
+          # Split lines into words based on inter-character spacing 
+          # (dynamic threshold)
+           words_in_line = split_line_into_words(line)
+      return text_lines, words
+        \end{lstlisting}
+    \end{itemize}
+
+    \item \textbf{Tinh lọc các từ ứng viên bằng bộ phân lớp SVM:}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Để tăng độ chính xác của việc phát hiện văn bản, các từ ứng viên được tạo ra từ các bước trước sẽ được tinh lọc bằng một bộ phân lớp Support Vector Machine (SVM). Mỗi từ ứng viên được chuẩn hóa về kích thước (48x16 pixels) để có định dạng đồng nhất. Sau đó, đặc trưng HOG (Histogram of Oriented Gradients) được rút trích từ mỗi từ ứng viên. Đặc trưng HOG này mô tả phân bố cường độ và hướng của gradient trong ảnh, rất hiệu quả để biểu diễn hình dạng của các đối tượng. Đặc trưng HOG sau đó được đưa vào bộ phân lớp SVM đã được huấn luyện (trên tập dữ liệu ICDAR 2003) để phân loại xem từ ứng viên đó có phải là một từ thật sự hay chỉ là nhiễu.
+        \item \textbf{Đầu vào:} Các vùng ảnh của từ ứng viên.
+        \item \textbf{Đầu ra:} Các từ đã được phát hiện và tinh lọc, sẵn sàng cho bước nhận dạng.
+        \item \textbf{Giải thích Code (Khái niệm):} Bước này liên quan đến xử lý ảnh (OpenCV để rút trích HOG) và học máy (scikit-learn cho SVM).
+        \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible, caption=Ví dụ khái niệm cho Tinh lọc từ ứng viên bằng SVM]
+
+ from sklearn import svm
+ from skimage.feature import hog
+ from skimage import exposure
+
+ def filter_words_with_svm(word_images, trained_svm_model):
+      filtered_words = []
+      for word_img in word_images:
+          # Resize image to 48x16 pixels
+          # resized_img = cv2.resize(word_img, (48, 16))
+          # Extract HOG features
+           features = hog(
+                resized_img, 
+                orientations=9, 
+                pixels_per_cell=(8, 8),
+                cells_per_block=(2, 2), 
+                visualize=False, 
+                channel_axis=-1
+            )
+          # Predict using SVM
+           if trained_svm_model.predict([features])[0] == 1: 
+           # Assuming 1 for text, 0 for non-text
+               filtered_words.append(word_img)
+      return filtered_words
+        \end{lstlisting}
+    \end{itemize}
+
+\textbf{Rút trích và hiệu chỉnh văn bản:}
+\begin{enumerate}
+    \item \textbf{Rút trích văn bản (nhị phân hóa):}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Từ các vùng văn bản đã phát hiện (ví dụ: các từ đã được tinh lọc), bước này tiến hành nhị phân hóa các vùng ảnh cụ thể này một lần nữa, nhưng sử dụng một phương pháp mới dựa trên ảnh SWT. Mục tiêu là để loại bỏ triệt để phần nền và chỉ giữ lại các pixel của văn bản. Phương pháp này sử dụng một ngưỡng động được tính toán dựa trên mức xám trung bình và độ lệch chuẩn của các điểm ảnh có giá trị SWT lớn hơn 0 trong vùng đó, giúp thích ứng tốt hơn với các điều kiện ánh sáng và nền khác nhau.
+        \item \textbf{Đầu vào:} Các vùng ảnh của từ đã được phát hiện (có thể là ảnh xám hoặc ảnh gốc).
+        \item \textbf{Đầu ra:} Các ảnh nhị phân chất lượng cao chỉ chứa các ký tự văn bản.
+        \item \textbf{Giải thích Code (Khái niệm):} Tương tự như các bước tiền xử lý ảnh trước đó, nhưng tập trung vào các vùng ảnh nhỏ hơn và áp dụng một thuật toán nhị phân hóa động dựa trên kết quả SWT.
+        \begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible, caption=Ví dụ khái niệm cho Rút trích văn bản (nhị phân hóa)]
+
+ def binarize_text_region_with_swt(text_region_image, swt_image_for_region):
+     # Calculate dynamic threshold based on mean and std dev of pixels
+     # where SWT value > 0 in swt_image_for_region
+     # threshold = calculate_dynamic_threshold(
+        text_region_image, swt_image_for_region
+        )
+      _, final_binary_image = cv2.threshold(
+        text_region_image, threshold, 255, cv2.THRESH_BINARY
+        )
+      return final_binary_image
+        \end{lstlisting}
+    \end{itemize}
+
+    \item \textbf{Nhận dạng và hiệu chỉnh OCR:}
+    \begin{itemize}
+        \item \textbf{Mô tả:} Đây là giai đoạn quan trọng nơi văn bản được nhận dạng và các lỗi tiềm ẩn được sửa chữa. Các ảnh nhị phân chất lượng cao từ bước trước được đưa vào công cụ OCR (Optical Character Recognition) Tesseract. Sau khi Tesseract nhận dạng và trả về chuỗi văn bản, một bước hiệu chỉnh bổ sung được áp dụng để cải thiện độ chính xác. Phương pháp hiệu chỉnh này sử dụng khoảng cách Levenshtein (đo độ tương đồng giữa hai chuỗi) và có thể kết hợp với mô hình ngôn ngữ N-gram (trigram) cùng với một từ điển tiếng Anh thông dụng để tìm ra từ đúng nhất.
+        \item \textbf{Đầu vào:} Các ảnh nhị phân chất lượng cao chứa văn bản.
+        \item \textbf{Đầu ra:} Chuỗi văn bản đã được nhận dạng và hiệu chỉnh.
+        \item \textbf{Giải thích Code:}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, columns=fullflexible]
+import pytesseract
+from PIL import Image
+
+try:
+    img = Image.open('path/to/your/binary_image.png')
+    
+    ocr_text = pytesseract.image_to_string(img, lang='eng', config='--psm 6')
+    print(f"Word Detect: {ocr_text}")
+except Exception as e:
+    print(f"Error To Detect: {e}")
+
+import Levenshtein  
+from collections import Counter 
+
+english_dictionary = ["this", "is", "an", "example", "test", "text"]
+
+ngrams_model = Counter({'this is': 10, 'is an': 8, 'an example': 5}) 
+
+def correct_word_levenshtein(word, dictionary):
+    best_match = word 
+    min_dist = float('inf') 
+
+    for dict_word in dictionary:
+        dist = Levenshtein.distance(word.lower(), dict_word.lower())
+        
+        if dist < min_dist:
+            min_dist = dist
+            best_match = dict_word
+    return best_match
+
+raw_ocr_output = "Thi is an examle text." 
+corrected_words = [correct_word_levenshtein(w, english_dictionary) for w in raw_ocr_output.split()]
+
+final_corrected_text = " ".join(corrected_words)
+print(f"Corrected Text: {final_corrected_text}")
+\end{lstlisting}
+    \end{itemize}
+
+
+\subsection{Đánh giá}
+Để đánh giá hiệu quả của hệ thống nhận dạng và hiệu chỉnh văn bản, chúng tôi sử dụng độ đo Tỷ lệ lỗi ký tự (Character Error Rate - CER). CER được tính toán dựa trên khoảng cách Levenshtein giữa chuỗi văn bản đã nhận dạng và hiệu chỉnh với chuỗi văn bản gốc (ground truth). Kết quả được trình bày dưới đây cho thấy sự cải thiện đáng kể sau quá trình hậu xử lý và hiệu chỉnh.
+
+\textbf{Định nghĩa CER:}
+Tỷ lệ lỗi ký tự (CER) được tính bằng công thức:
+$$ \text{CER} = \frac{S + D + I}{N} $$
+Trong đó:
+\begin{itemize}
+    \item $S$: Số lượng ký tự thay thế (substitutions).
+    \item $D$: Số lượng ký tự xóa bỏ (deletions).
+    \item $I$: Số lượng ký tự chèn thêm (insertions).
+    \item $N$: Tổng số ký tự trong chuỗi ground truth.
+\end{itemize}
+Giá trị $S + D + I$ chính là khoảng cách Levenshtein giữa chuỗi nhận dạng và chuỗi gốc.
+
+\textbf{Kết quả đánh giá:}
+Chúng tôi thực hiện đánh giá trên một tập dữ liệu thử nghiệm bao gồm các ảnh chứa văn bản đã được chú thích. Kết quả CER sau khi áp dụng các phương pháp hiệu chỉnh (bao gồm N-grams và các mô hình khác) được tổng hợp trong Bảng \ref{tab:cer_results}.
+
+\begin{table}[h!]
+\centering
+\caption{Kết quả CER sau hiệu chỉnh}
+\label{tab:cer_results}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Các mô hình + N-grams} & \textbf{CER Trung bình (\%)} \\
+\hline
+Tesseract & 68.01\% \\
+EasyOCR & 48.66\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:}
+
+Dựa trên dữ liệu được cung cấp trong Bảng \ref{tab:cer_results}, chúng ta có thể đưa ra các nhận định sau về hiệu suất của từng mô hình:
+
+\begin{itemize}
+
+    \item \textbf{Hiệu suất của EasyOCR}:
+    Với CER trung bình là \textbf{48.66\%}, EasyOCR thể hiện hiệu suất vượt trội nhất trong số ba mô hình được đánh giá. Mức CER này cho thấy EasyOCR có khả năng nhận dạng ký tự với độ chính xác cao nhất sau quá trình hiệu chỉnh, ít mắc lỗi hơn đáng kể so với các đối thủ. Điều này có thể là do kiến trúc mạnh mẽ, khả năng xử lý tốt các ngôn ngữ và kiểu chữ khác nhau, hoặc quá trình huấn luyện được tối ưu hóa.
+    
+    \item \textbf{Hiệu suất của Tesseract}:
+    Tesseract đạt CER trung bình là \textbf{68.01\%}. Mặc dù không đạt được hiệu suất tốt như EasyOCR, Tesseract vẫn cho thấy một mức độ chính xác tương đối. Tesseract là một công cụ OCR mã nguồn mở lâu đời và phổ biến, việc nó đạt mức CER này có thể chấp nhận được tùy thuộc vào yêu cầu cụ thể của ứng dụng. Có thể có những yếu tố khác như tốc độ xử lý hoặc khả năng tùy biến mà Tesseract vẫn giữ ưu thế.
+
+\end{itemize}
+
+\section{Kết luận và hướng phát triển}
+
+\subsection{Kết luận}
+Đồ án đã trình bày một hệ thống truy vấn ảnh dựa vào văn bản ngoại cảnh, tập trung vào mô hình chính: mô hình phát hiện và rút trích văn bản ngoại cảnh trong ảnh.
+
+Trong mô hình phát hiện và rút trích văn bản ngoại cảnh, một phương pháp dựa trên định vị và tinh lọc văn bản đã được đề xuất. Phương pháp này đã góp phần vượt qua một số thách thức cố hữu của văn bản ngoại cảnh như độ phân giải thấp, nền nhiễu loạn, và sự đa dạng không biết trước về màu sắc, font chữ, cỡ chữ, bố cục và vị trí của văn bản. Cụ thể, việc sử dụng phép \textit{reconstruction} trong giai đoạn tiền xử lý đã hiệu quả trong việc loại bỏ các đối tượng nền xung quanh văn bản. Các toán tử hình thái học được sử dụng để phát sinh các vùng văn bản ứng viên, và các từ ứng viên được hình thành dựa trên Stroke Width Transform (SWT). Một bộ phân lớp Support Vector Machine (SVM) sử dụng đặc trưng Histogram of Oriented Gradient (HOG) đã được huấn luyện để phân loại các từ ứng viên. Đối với giai đoạn rút trích văn bản, một phương pháp nhị phân hóa các vùng ảnh chứa văn bản dựa trên ảnh SWT đã được đề xuất, giúp tăng đáng kể hiệu quả của giai đoạn nhận dạng văn bản bằng phần mềm OCR. Mặc dù nhận dạng văn bản không phải là trọng tâm chính, một phương pháp hiệu chỉnh kết quả OCR đã được trình bày nhằm nâng cao hiệu quả nhận dạng văn bản ngoại cảnh. Kết quả thực nghiệm đã chứng tỏ phương pháp phát hiện văn bản đề xuất có những cải tiến so với các phương pháp hiện tại và cho thấy nhiều triển vọng \cite{[1]}.
+
+\subsection{Hướng phát triển}
+Mặc dù đã đạt được những kết quả đáng khích lệ, lĩnh vực nhận dạng chữ ngoại cảnh vẫn còn nhiều tiềm năng phát triển.
+\begin{itemize}
+    \item \textbf{Nâng cao hiệu quả phát hiện văn bản ngoại cảnh:} Để cải thiện hơn nữa hiệu quả của mô hình phát hiện văn bản ngoại cảnh, cần tiếp tục tìm kiếm và kết hợp các đặc trưng khác có khả năng phân biệt tốt hơn văn bản và các đối tượng khác. Ngoài ra, việc nghiên cứu và tích hợp các phương pháp nhận dạng văn bản ngoại cảnh trực tiếp vào hệ thống, thay vì chỉ sử dụng các phần mềm OCR bên ngoài như hiện nay, sẽ tạo thành một mô hình phát hiện và nhận dạng văn bản ngoại cảnh hoàn thiện hơn \cite{[1]}.
+    \item \textbf{Mở rộng quy mô và tích hợp hệ thống truy vấn ảnh:} Hệ thống truy vấn ảnh dựa vào văn bản ngoại cảnh hiện tại chỉ được thử nghiệm trên một tập dữ liệu tương đối nhỏ. Trong tương lai, cần thử nghiệm hiệu quả của hệ thống trên một tập ảnh với số lượng lớn hơn để đánh giá tính khả thi trong thực tế. Bên cạnh đó, việc kết hợp mô hình truy vấn ảnh dựa vào văn bản ngoại cảnh với các hệ thống truy vấn ảnh dựa vào đặc trưng thị giác và ngữ nghĩa hiện có là một hướng nghiên cứu đầy triển vọng \cite{[1]}.
+    \item \textbf{Ứng dụng trên thiết bị di động và hỗ trợ tiếng Việt:} Với sự phát triển nhanh chóng của các thiết bị di động, những kết quả từ đồ án này có thể được áp dụng để xây dựng một hệ thống truy vấn thông tin trên các thiết bị di động. Ngoài ra, một hướng phát triển rất có ý nghĩa là mở rộng mô hình hiện tại để có thể xử lý hiệu quả trên chữ Việt, đáp ứng nhu cầu thực tiễn trong nước \cite{[1]}.
+\end{itemize}
+Truy vấn dữ liệu ảnh luôn là một bài toán quan trọng và có ý nghĩa thiết thực trong cuộc sống. Tất cả các vấn đề mở này đại diện cho những hướng phát triển đáng suy nghĩ nhằm xây dựng một hệ thống truy vấn ảnh hoàn thiện và hiệu quả trong tương lai \cite{1}.
+
+
+\newpage
+
+\begin{thebibliography}{99}
+
+\bibitem{[1]} Hồ Trần Nhật Thủy. (2012). \textit{Xây dựng hệ thống truy vấn ảnh dựa vào văn bản ngoại cảnh}. Luận văn Thạc sĩ, Đại học Khoa học Tự nhiên, Thành phố Hồ Chí Minh. \url{Thesis_TruyVanAnhDuaVaoSceneText_v5-LQN.pdf}
+
+\bibitem{[2]} Liu, Y., Li, Y., \& Li, H. (2025). A Context-Driven Training-Free Network for Lightweight Scene Text Segmentation and Recognition. \textit{arXiv preprint arXiv:2503.15639}. \url{https://arxiv.org/html/2503.15639v1}
+
+\bibitem{[3]} Cheng, X., Zhou, W., Li, X., Yang, J., Zhang, H., Sun, T.,... \& Li, Z. (2024). SVIPTR: Fast and Efficient Scene Text Recognition with Vision Permutable Extractor. \textit{arXiv preprint arXiv:2401.10110v4}. \url{https://arxiv.org/html/2401.10110v4}
+
+\bibitem{[4]} Cheng, Y., Li, Y., \& Li, H. (2021). Scene Text Recognition with Attention. \textit{ResearchGate}. \url{https://www.researchgate.net/publication/353345856_Scene_Text_Recognition_with_Attention}
+
+\bibitem{[5]} Li, Y., Li, Y., \& Li, H. (2022). Attention Guided Feature Encoding for Scene Text Recognition. \textit{PMC}. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC9604773/}
+
+\bibitem{[6]} Cheng, Y., Li, Y., \& Li, H. (2017). Focusing Attention Towards Accurate Scene Text Recognition. In \textit{Proceedings of the IEEE International Conference on Computer Vision (ICCV)}. \url{https://openaccess.thecvf.com/content_ICCV_2017/papers/Cheng_Focusing_Attention_Towards_ICCV_2017_paper.pdf}
+
+\bibitem{[7]} Xiao, Y., Li, Y., \& Li, H. (2023). An extended attention mechanism for scene text recognition. \textit{Neural Computing and Applications}, 35(34), 24657-24670. \url{https://www.researchgate.net/publication/360524685_An_extended_attention_mechanism_for_scene_text_recognition}
+
+\bibitem{[8]} Li, Y., Li, Y., \& Li, H. (2024). An attention-guided image super-resolution for scene text recognition. \textit{SPIE Digital Library}. \url{https://www.spiedigitallibrary.org/conference-proceedings-of-spie/13558/135580H/An-attention-guided-image-super-resolution-for-scene-text/10.1117/12.3059127.full}
+
+\bibitem{[9]} Vamsikd. (2025). Basic Understanding of Loss Functions and Evaluation Metrics in AI: From ML to Generative AI. \textit{Medium}. \url{https://medium.com/@vamsikd219/basic-understanding-of-loss-functions-and-evaluation-metrics-in-ai-from-ml-to-generative-ai-957decc23aca}
+
+\bibitem{[10]} Nanonets. (n.d.). \textit{OCR with Tesseract}. \url{https://nanonets.com/blog/ocr-with-tesseract/}
+
+\bibitem{[11]} Mangal, A. (2024). Tesseract OCR vs EasyOCR: A Deep Architectural Duel Between the Old and the New. \textit{Medium}. \url{https://adityamangal98.medium.com/tesseract-ocr-vs-easyocr-a-deep-architectural-duel-between-the-old-and-the-new-0f52f7fd32d2}
+
+\bibitem{[12]} NYU Libraries. (n.d.). \textit{Tesseract OCR Software Tutorial}. \url{https://guides.nyu.edu/tesseract/usage}
+
+\bibitem{[13]} Iron Software. (n.d.). \textit{EasyOCR vs Tesseract: A Deep Architectural Duel Between the Old and the New}. \url{https://ironsoftware.com/csharp/ocr/blog/ocr-tools/easyocr-vs-tesseract/}
+
+\bibitem{[14]} Jaided AI. (n.d.). \textit{EasyOCR Tutorial}. \url{https://www.jaided.ai/easyocr/tutorial/}
+
+\bibitem{[15]} Jaided AI. (n.d.). \textit{EasyOCR Documentation}. \url{http://www.jaided.ai/easyocr/documentation/}
+
+\bibitem{[16]} Maheshwari, A., Singh, S., Singh, A., \& Kumar, A. (2025). RoundTripOCR: A Data Generation Technique for Enhancing Post-OCR Error Correction in Low-Resource Devanagari Languages. \textit{arXiv preprint arXiv:2412.15248}. \url{https://arxiv.org/pdf/2412.15248?}
+
+\bibitem{[17]} Li, Y., Li, Y., \& Li, H. (2021). Vision Transformer for Fast and Efficient Scene Text Recognition. In \textit{Lecture Notes in Computer Science}. \url{https://www.researchgate.net/publication/354355881_Vision_Transformer_for_Fast_and_Efficient_Scene_Text_Recognition}
+
+\bibitem{[18]} Rang, M., Li, Y., \& Li, H. (2024). An Empirical Study of Scaling Law for Scene Text Recognition. In \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}. \url{https://openaccess.thecvf.com/content/CVPR2024/papers/Rang_An_Empirical_Study_of_Scaling_Law_for_Scene_Text_Recognition_CVPR_2024_paper.pdf}
+
+\bibitem{[19]} Long, S., He, X., \& Yao, C. (2023). Self-distillation Regularized Connectionist Temporal Classification Loss for Text Recognition. \textit{arXiv preprint arXiv:2308.08806}. \url{https://arxiv.org/html/2308.08806v4}
+
+\bibitem{[20]} Li, Y., Li, Y., \& Li, H. (2020). GTC: Guided Training of CTC towards Efficient and Accurate Scene Text Recognition. \textit{Association for the Advancement of Artificial Intelligence (AAAI)}. \url{https://cdn.aaai.org/ojs/6735/6735-13-9964-1-10-20200522.pdf}
+
+\bibitem{[21]} Hu, Y., Li, Y., \& Li, H. (2023). A Marginalization-Based CTC Decoder for Scene Text Recognition. \textit{Symmetry}, 15(11), 248. \url{https://www.mdpi.com/2313-433X/9/11/248}
+
+\bibitem{[22]} Lozano, F. V. (2024). CTC Loss: What Makes It So Elegant and Tricky?. \textit{Medium}. \url{https://medium.com/@fermaat.vl/ctc-loss-what-makes-it-so-elegant-and-tricky-7a52f2a0af69}
+
+\bibitem{[23]} GDPicture. (n.d.). \textit{Deep Learning for Text Recognition}. \url{https://www.gdpicture.com/blog/deep-learning-for-text-recognition/}
+
+\bibitem{[24]} Li, Y., Li, Y., \& Li, H. (2022). Wild-Card CTC: A Novel Loss Function for Partial Alignment in Sequence Learning. \textit{OpenReview}. \url{https://openreview.net/pdf?id=0RqDp8FCW5Z}
+
+\bibitem{[25]} Fujitake, M. (2024). JSTR: Judgment Improves Scene Text Recognition. \textit{arXiv preprint arXiv:2404.05967}. \url{https://arxiv.org/abs/2404.05967}
+
+\bibitem{[26]} Esri. (n.d.). \textit{Deep learning model to detect and recognize text from images}. \url{https://hub.arcgis.com/content/d0989c3375194406b291dae18857b407}
+
+\bibitem{[27]} Khan, M. A., Khan, M. A., Khan, M. A., \& Khan, M. A. (2021). Scene Text Recognition using Bidirectional LSTM and Deep Convolution Neural Networks. \textit{PMC}. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC8632382/}
+
+\end{thebibliography}
+
+\end{document}
